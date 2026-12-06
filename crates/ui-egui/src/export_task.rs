@@ -240,19 +240,19 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
     let skipped = files.iter().filter(|f| f.get("skipped").is_some()).count();
     let mut m = crate::i18n::tr_format!("Exported {ok} of {total} photo{}", if total == 1 { "" } else { "s" }, ok = ok, total = total);
     if let Some(sheet) = sheet {
-        m = format!("Exported contact sheet: {} photos, {} pages", sheet["photos"], sheet["pages"]);
+        m = crate::i18n::tr_format!("Exported contact sheet: {photos} photos, {pages} pages", photos = sheet["photos"], pages = sheet["pages"]);
     }
     if let Some(pdf) = files.first().filter(|f| f["print"] == true) {
-        m = format!("Printed to PDF: {} photos, {} pages", pdf["photos"], pdf["pages"]);
+        m = crate::i18n::tr_format!("Printed to PDF: {photos} photos, {pages} pages", photos = pdf["photos"], pages = pdf["pages"]);
     }
     if skipped > 0 {
         m += &crate::i18n::tr_format!(" · {skipped} skipped (file exists)", skipped = skipped);
     }
     if let Some(first) = failed.first() {
-        m += &crate::i18n::tr_format!(" · {} failed: {}", failed.len(), first["error"].as_str().unwrap_or("error"));
+        m += &crate::i18n::tr_format!(" · {} failed: {}", failed.len(), crate::i18n::render_error(first["error"].as_str().unwrap_or("error")));
     }
     if cancelled {
-        m += " · cancelled";
+        m += crate::i18n::tr(" · cancelled");
     }
     if let Some(photos) = photos {
         m += " · ";
@@ -277,7 +277,7 @@ pub fn poll(app: &mut LightcraftApp, ctx: &egui::Context) {
                     app.last_export_result = Some(json!({"files": files, "cancelled": cancelled, "applePhotos": photos}));
                     m
                 }
-                Err(e) => e,
+                Err(e) => crate::i18n::render_error(&e),
             };
             if photos_failed {
                 app.toast_for(ctx, msg, 15.0);

@@ -8,6 +8,7 @@ import numpy as np
 
 from analysis import blend_maps, bounds, cache_arrays, parse_faces, read_image
 from color import grade
+from face_tools import face_edits
 
 
 def feather(mask):
@@ -74,8 +75,8 @@ def displacement(labels,p):
         move=(p["temples"]*.00036*np.exp(-((t-.29)/.14)**2)
               -p["cheeks"]*.00040*np.exp(-((t-.53)/.15)**2)
               -p["jaw"]*.00049*np.exp(-((t-.79)/.17)**2))*sign*width
-        move+=(smooth-line)[:,None]*(p["contour"]/100)*np.exp(-((t-.56)/.36)**4)
-        return move*np.exp(-((xx-line[:,None])/(width*.13))**2)
+        move+=(smooth-line)*(p["contour"]/100)*np.exp(-((t-.56)/.36)**4)
+        return move[:,None]*np.exp(-((xx-line[:,None])/(width*.13))**2)
     field=edge(left,-1)+edge(right,1)
     # Anchor distant background and features; smoothly taper local displacements.
     outside=cv2.distanceTransform(1-face,cv2.DIST_L2,3)
@@ -94,8 +95,14 @@ def apply_roi(original,labels,blend,p,overlay):
     skin=feather((labels==1).astype(np.float32))
     neck=feather((labels==14).astype(np.float32))
     work,before,after=grade(base,skin,neck,p)
-    if p["blemish"]:
-        work=reduce_spots(work,skin)
+    spot_amount = max(p["blemish"], p.get("spot_strength", 0)/100)
+    if spot_amount:
+        spot_skin = skin.copy()
+        if p.get("beard_guard"):
+            spot_skin *= np.clip((cv2.cvtColor(base, cv2.COLOR_BGR2GRAY)-.13)/.22, 0, 1)
+        if p.get("makeup_guard"):
+            spot_skin *= 1-np.clip((base.max(2)-base.min(2)-.22)*4,0,1)
+        work += (reduce_spots(work,spot_skin)-work)*spot_amount
     if p["smooth"] and blend is not None:
         strength=p["smooth"]/100
         residual=(2*blend.astype(np.float32)-1)*work*(1-work)
@@ -103,8 +110,10 @@ def apply_roi(original,labels,blend,p,overlay):
         work=work+strength*skin[:,:,None]*(residual-detail*(1-p["pores"]/100))
     if p["folds"] or p["neck_lines"]:
         work=fold_correction(work,skin,neck,labels,p)
-    delta=work-base
-    delta[(skin+neck)==0]=0
+    # Grade and smoothing affect only skin. The next pass has independent eye, lip and hair masks.
+    work = np.where(((skin+neck)>0)[:,:,None], work, base)
+    work, field = face_edits(work, labels, p, skin)
+    delta = (work-base).astype(np.float32)
     if overlay:
         alpha=.48*(skin+neck)[:,:,None]
         color=np.where((skin>0)[:,:,None],np.float32([.34,.78,.17]),np.float32([.9,.56,.1]))
@@ -120,11 +129,17 @@ def apply_roi(original,labels,blend,p,overlay):
         add=cv2.remap(delta,xx,yy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         output[start:stop]=np.clip(np.rint(original[start:stop].astype(np.float32)+maximum*add),0,maximum).astype(dtype)
     if any(p[k] for k in ("temples","cheeks","jaw","contour")):
-        field=displacement(labels,p)
-        dx=cv2.resize(field,(width,height))*(width/512)
-        mapx=np.broadcast_to(np.arange(width,dtype=np.float32),dx.shape)-dx
-        mapy=np.broadcast_to(np.arange(height,dtype=np.float32)[:,None],dx.shape)
-        output=cv2.remap(output,mapx,mapy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        field[:,:,0] -= displacement(labels,p)
+    if np.any(field):
+        warped=np.empty_like(output)
+        for start in range(0,height,256):
+            stop=min(start+256,height)
+            yy,xx=np.broadcast_arrays(((y[start:stop]+.5)*512/height-.5).astype(np.float32),mx)
+            shift=cv2.remap(field,xx,yy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+            mapx=np.arange(width,dtype=np.float32)[None,:] + shift[:,:,0]*(width/512)
+            mapy=np.arange(start,stop,dtype=np.float32)[:,None] + shift[:,:,1]*(height/512)
+            warped[start:stop]=cv2.remap(output,mapx,mapy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        output=warped
     return output,before,after
 
 

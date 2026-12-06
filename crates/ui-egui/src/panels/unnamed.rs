@@ -134,8 +134,11 @@ pub fn naming_bar(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.add_space(super::people::PAD - 4.0);
         let n = selected.len();
-        ui.label(RichText::new(if n == 1 { "1 face selected".to_string() } else { format!("{n} faces selected") }).color(t.text));
-        let hint = suggested.clone().unwrap_or_else(|| "Name…".to_string());
+        ui.label(
+            RichText::new(if n == 1 { crate::i18n::tr("1 face selected").to_string() } else { crate::i18n::tr_format!("{n} faces selected", n = n) })
+                .color(t.text),
+        );
+        let hint = suggested.clone().unwrap_or_else(|| crate::i18n::tr("Name…").to_string());
         let field = crate::text_field::TextField::singleline("field:unnamedName", &mut app.ui.unnamed_name).hint(hint).width(240.0).show(ui);
         let edit = &field.response;
         if std::mem::take(&mut app.ui.unnamed_focus) {
@@ -146,7 +149,7 @@ pub fn naming_bar(app: &mut LightcraftApp, ui: &mut egui::Ui) {
         if field.ending == Some(crate::text_field::Ending::Return) && !chosen.is_empty() {
             submit = Some(chosen.clone());
         }
-        let label = if n == 1 { "Name face".to_string() } else { format!("Name {n} faces") };
+        let label = if n == 1 { crate::i18n::tr("Name face").to_string() } else { crate::i18n::tr_format!("Name {n} faces", n = n) };
         let b = Button::new(label).id_salt("unnamed:name").enabled(!chosen.is_empty()).show(ui);
         if real {
             crate::widgets::register_response("unnamed:name", b.response.rect, &b.response);
@@ -196,20 +199,21 @@ pub fn naming_bar(app: &mut LightcraftApp, ui: &mut egui::Ui) {
 pub fn section_header(app: &mut LightcraftApp, ui: &mut egui::Ui, list: &Unnamed, at: egui::Pos2, right: f32) {
     let t = Tokens::get(ui.ctx());
     let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
-    let count = if list.total > list.faces.len() { format!("{} of {}", list.faces.len(), list.total) } else { list.total.to_string() };
+    let count =
+        if list.total > list.faces.len() { crate::i18n::tr_format!("{} of {}", list.faces.len(), list.total) } else { list.total.to_string() };
     let p = ui.painter();
-    p.text(at, Align2::LEFT_CENTER, "Unnamed faces", t.semibold(15.0), t.text);
+    p.text(at, Align2::LEFT_CENTER, crate::i18n::tr("Unnamed faces"), t.semibold(15.0), t.text);
     p.text(pos2(right, at.y), Align2::RIGHT_CENTER, count, t.font(13.0), t.text_dim);
     let sub = if !list.ready && list.faces.is_empty() {
-        "Turn on face recognition in Settings to find the faces in your photos.".to_string()
+        crate::i18n::tr("Turn on face recognition in Settings to find the faces in your photos.").to_string()
     } else if list.faces.is_empty() && app.caches.faces_pending > 0 {
-        format!("Looking through your photos… {} left", app.caches.faces_pending)
+        crate::i18n::tr_format!("Looking through your photos… {} left", app.caches.faces_pending)
     } else if list.faces.is_empty() {
-        "No unnamed faces. Faces found in your photos appear here until you name them.".to_string()
+        crate::i18n::tr("No unnamed faces. Faces found in your photos appear here until you name them.").to_string()
     } else if list.ordered {
-        "Faces that look alike are next to each other. Click to select, Shift-click for a range, then type a name.".to_string()
+        crate::i18n::tr("Faces that look alike are next to each other. Click to select, Shift-click for a range, then type a name.").to_string()
     } else {
-        "Click faces to select them, Shift-click for a range, then type a name.".to_string()
+        crate::i18n::tr("Click faces to select them, Shift-click for a range, then type a name.").to_string()
     };
     p.text(pos2(at.x, at.y + 24.0), Align2::LEFT_CENTER, sub, t.font(12.0), t.text_dim);
     if !list.ready && list.faces.is_empty() {
@@ -260,7 +264,8 @@ pub fn tile(app: &mut LightcraftApp, ui: &mut egui::Ui, list: &Unnamed, i: usize
             ui,
             ("unnamed-accept", f.photo, f.index),
             strip,
-            super::detail::host::Target::new(format!("Name this face {who}")).tooltip(format!("Name this face {who}")),
+            super::detail::host::Target::new(crate::i18n::tr_format!("Name this face {who}", who = who))
+                .tooltip(crate::i18n::tr_format!("Name this face {who}", who = who)),
         )
     });
     if real && let Some(a) = &accept {

@@ -117,7 +117,7 @@ pub(crate) fn command(app: &mut LightcraftApp, params: &Value) -> Result<Value, 
         move |progress| prepared.run(Some(&progress)),
         |app, ctx, result| match result.and_then(|done| apply(app, done)) {
             Ok(0) => app.toast(ctx, crate::i18n::tr("Auto Settings").to_owned()),
-            Ok(skipped) => app.toast(ctx, format!("{}: {skipped} photo(s) could not be read", crate::i18n::tr("Auto Settings"))),
+            Ok(skipped) => app.toast(ctx, crate::i18n::tr_format!("{}: {skipped} photo(s) could not be read", crate::i18n::tr("Auto Settings"), skipped = skipped)),
             Err(error) => app.toast(ctx, error),
         },
     )?;

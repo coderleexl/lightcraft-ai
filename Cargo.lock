@@ -5710,6 +5710,7 @@ dependencies = [
  "raw-window-handle",
  "rfd",
  "serde_json",
+ "sys-locale",
  "thiserror 2.0.21",
  "winit",
  "winresource",
@@ -5846,6 +5847,7 @@ name = "lightcraft-engine"
 version = "0.22.0"
 dependencies = [
  "ab_glyph",
+ "bytemuck",
  "chrono",
  "craft-docpath 0.1.0 (git+https://github.com/storytold/craft-libs?rev=b2d2a1e948c43d95aa769d4f0a06fe6b869edc39)",
  "craft-heif",
@@ -5888,6 +5890,7 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "unicode-normalization",
  "unicode-segmentation",

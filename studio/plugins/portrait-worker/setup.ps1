@@ -29,7 +29,7 @@ function Install-Packages($python, $packages) {
 }
 
 $py = New-PythonEnv (Join-Path $Destination 'venv')
-Install-Packages $py @('opencv-python-headless==4.12.0.88', 'numpy==2.2.6', 'onnxruntime==1.32.0')
+Install-Packages $py @('opencv-contrib-python==4.12.0.88', 'mediapipe==0.10.32', 'numpy==2.2.6', 'onnxruntime==1.32.0')
 $zoo = '48b10fa505aeb51fbd127fc60a5c660040e823b7'
 $rev = '36bf4aa9b334957806b65f8eaf7a319aedd45dd3'
 Get-VerifiedFile "https://media.githubusercontent.com/media/opencv/opencv_zoo/$zoo/models/face_detection_yunet/face_detection_yunet_2023mar.onnx" (Join-Path $Destination 'yunet.onnx') '8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4'
@@ -48,6 +48,7 @@ if (-not (Test-Path -LiteralPath $generator)) {
     if ($LASTEXITCODE -ne 0) { throw 'ABPN ONNX conversion failed.' }
     Move-Item -LiteralPath (Join-Path $buildDir 'retouch_generator.onnx') -Destination $generator
 }
-foreach ($module in 'analysis.py','color.py','worker.py') {
+Get-VerifiedFile 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task' (Join-Path $Destination 'pose_landmarker_lite.task') '59929E1D1EE95287735DDD833B19CF4AC46D29BC7AFDDBBF6753C459690D574A'
+foreach ($module in 'analysis.py','color.py','worker.py','native.py','face_tools.py','body_tools.py') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $module) -Destination (Join-Path $Destination $module) -Force
 }

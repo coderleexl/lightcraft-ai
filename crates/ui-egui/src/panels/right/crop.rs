@@ -4,7 +4,7 @@ use craft::ui::choice::Checkbox;
 use craft::ui::contract::{Bind, Props as _, Show as _};
 
 /// Publish only the actual SDK response, never a speculative layout pass's target or edit.
-fn crop_checkbox(ui: &mut egui::Ui, id: &str, label: &str, value: &mut bool) -> bool {
+pub(super) fn crop_checkbox(ui: &mut egui::Ui, id: &str, label: &str, value: &mut bool) -> bool {
     let measuring = ui.is_sizing_pass() || craft::ui::runtime::measure::active(ui.ctx());
     let before = *value;
     let shown = Checkbox::new(Bind::bound(value)).id_salt(id).label(crate::i18n::tr(label).to_owned()).show(ui);

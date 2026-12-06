@@ -774,7 +774,7 @@ pub fn show(app: &mut crate::LightcraftApp, ui: &mut egui::Ui) {
     crate::panels::map::tracks::poll(app, ui.ctx());
     let (output, canvas) = {
         let mut content = Content { app: &mut *app, canvas: None };
-        let output = DockArea::new(AREA, Bind::given(Arc::clone(&shown)), &*specs, &mut content, dock_config()).show(ui);
+        let output = DockArea::new(crate::i18n::tr(AREA), Bind::given(Arc::clone(&shown)), &*specs, &mut content, dock_config()).show(ui);
         (output, content.canvas.take())
     };
     // what the Map view drew is this frame's only (`map.state` reports no pins once it is gone)

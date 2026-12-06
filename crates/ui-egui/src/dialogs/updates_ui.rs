@@ -244,7 +244,7 @@ fn result_choices(status: &Status) -> Vec<(&'static str, &'static str, CheckResu
 fn result_body(ui: &mut egui::Ui, status: &Status) {
     ui.set_width(400.0_f32.min(ui.ctx().content_rect().width() - 64.0).max(160.0));
     Text::new(format!("{} v{}", crate::UPDATE_APP.name, env!("CARGO_PKG_VERSION"))).show(ui);
-    Text::new(format!("by {}", crate::UPDATE_APP.developer)).show(ui);
+    Text::new(crate::i18n::tr_format!("by {}", crate::UPDATE_APP.developer)).show(ui);
     match status {
         Status::Checking | Status::Installing => {
             ui.horizontal(|ui| {
@@ -271,14 +271,14 @@ fn result_body(ui: &mut egui::Ui, status: &Status) {
                 craft::ui::text::SelectableText::new("Update error", error).multiline().show(ui);
             });
             if matches!(status, Status::Failed(_)) {
-                Text::new(format!("All releases are listed at {}", crate::UPDATE_APP.releases_url())).show(ui);
+                Text::new(crate::i18n::tr_format!("All releases are listed at {}", crate::UPDATE_APP.releases_url())).show(ui);
             }
         }
         Status::Ready => {
-            Text::new(craft_update::updater::READY_TEXT.replace("{app}", crate::UPDATE_APP.name)).show(ui);
+            Text::new(crate::i18n::tr(craft_update::updater::READY_TEXT).replace("{app}", crate::UPDATE_APP.name)).show(ui);
         }
         Status::Managed => {
-            Text::new(format!(
+            Text::new(crate::i18n::tr_format!(
                 "{} {} follows the version chosen in the launcher, so it does not update itself.",
                 crate::UPDATE_APP.name,
                 env!("CARGO_PKG_VERSION")
@@ -286,10 +286,10 @@ fn result_body(ui: &mut egui::Ui, status: &Status) {
             .show(ui);
         }
         Status::Updated(version) => {
-            Text::new(format!("{} updated to {version}.", crate::UPDATE_APP.name)).show(ui);
+            Text::new(crate::i18n::tr_format!("{} updated to {version}.", crate::UPDATE_APP.name, version = version)).show(ui);
         }
         Status::UpToDate => {
-            Text::new(format!("{} {} is the newest version available.", crate::UPDATE_APP.name, env!("CARGO_PKG_VERSION"))).show(ui);
+            Text::new(crate::i18n::tr_format!("{} {} is the newest version available.", crate::UPDATE_APP.name, env!("CARGO_PKG_VERSION"))).show(ui);
         }
         Status::Idle => {}
     }

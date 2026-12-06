@@ -31,6 +31,7 @@ pub enum RightPanel {
     Remove,
     Masking,
     RedEye,
+    Portrait,
     Versions,
     Activity,
     Keywords,
@@ -45,11 +46,20 @@ impl RightPanel {
     /// A tool that takes the panel's place while it is used (Crop, Remove, Masking, Red Eye): on
     /// closing, the panel shown before it comes back ([`UiState::leave_tool`]).
     pub fn is_tool(self) -> bool {
-        matches!(self, RightPanel::Crop | RightPanel::Remove | RightPanel::Masking | RightPanel::RedEye)
+        matches!(self, RightPanel::Crop | RightPanel::Remove | RightPanel::Masking | RightPanel::RedEye | RightPanel::Portrait)
     }
 
     pub fn is_edit_tool(self) -> bool {
-        matches!(self, RightPanel::Edit | RightPanel::Profiles | RightPanel::Crop | RightPanel::Remove | RightPanel::Masking | RightPanel::RedEye)
+        matches!(
+            self,
+            RightPanel::Edit
+                | RightPanel::Profiles
+                | RightPanel::Crop
+                | RightPanel::Remove
+                | RightPanel::Masking
+                | RightPanel::RedEye
+                | RightPanel::Portrait
+        )
     }
 }
 

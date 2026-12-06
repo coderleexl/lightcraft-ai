@@ -7,7 +7,9 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod controls;
+mod portrait;
 pub mod presets;
+pub use portrait::{Portrait, PortraitSubject};
 pub mod segmask;
 pub mod settings;
 
@@ -45,6 +47,9 @@ impl DevelopSettings {
     /// these defaults out so existing settings keep their hashes.
     pub fn to_json_for_merge(&self) -> Value {
         let mut v = self.to_json();
+        if let Some(map) = v.as_object_mut() {
+            map.insert("portrait".into(), serde_json::json!(self.portrait));
+        }
         if let Some(detail) = v.get_mut("detail").and_then(Value::as_object_mut) {
             detail.insert("nr_outliers".into(), Value::Bool(self.detail.nr_outliers));
         }

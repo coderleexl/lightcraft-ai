@@ -1182,6 +1182,11 @@ fn ui_commands_7(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Val
             panel(app, ctx, RightPanel::Masking, "Masking");
             Ok(Value::Null)
         }
+        #[cfg(windows)]
+        "panel.portrait" => {
+            panel(app, ctx, RightPanel::Portrait, "Portrait");
+            Ok(Value::Null)
+        }
         "panel.redeye" => {
             panel(app, ctx, RightPanel::RedEye, "Red Eye");
             Ok(Value::Null)

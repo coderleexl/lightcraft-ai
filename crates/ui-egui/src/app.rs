@@ -859,12 +859,12 @@ pub(crate) fn detect_summary(v: &Value) -> String {
     let photos = v["photos"].as_array().map(Vec::as_slice).unwrap_or_default();
     let counts: Vec<usize> = photos.iter().map(|p| p["faces"].as_array().map_or(0, Vec::len)).collect();
     let (faces, with) = (counts.iter().sum::<usize>(), counts.iter().filter(|n| **n > 0).count());
-    let plural = |n: usize, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
+    use crate::i18n::{plural_s, tr, tr_format};
     match (faces, photos.len()) {
-        (0, 1) => "No faces found".into(),
-        (0, n) => format!("No faces found in {}", plural(n, "photo")),
-        (f, 1) => format!("Found {}", plural(f, "face")),
-        (f, _) => format!("Found {} in {}", plural(f, "face"), plural(with, "photo")),
+        (0, 1) => tr("No faces found").into(),
+        (0, n) => tr_format!("No faces found in {photos} photo{}", plural_s(n), photos = n),
+        (f, 1) => tr_format!("Found {faces} face{}", plural_s(f), faces = f),
+        (f, _) => tr_format!("Found {faces} face{} in {photos} photo{}", plural_s(f), plural_s(with), faces = f, photos = with),
     }
 }
 

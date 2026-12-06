@@ -43,13 +43,14 @@ pub enum SettingsGroup {
     Crop,
     Masks,
     Spots,
+    Portrait,
     RedEye,
     LensBlur,
     Calibration,
 }
 
 impl SettingsGroup {
-    pub const ALL: [SettingsGroup; 20] = [
+    pub const ALL: [SettingsGroup; 21] = [
         SettingsGroup::Profile,
         SettingsGroup::Treatment,
         SettingsGroup::WhiteBalance,
@@ -67,6 +68,7 @@ impl SettingsGroup {
         SettingsGroup::Crop,
         SettingsGroup::Masks,
         SettingsGroup::Spots,
+        SettingsGroup::Portrait,
         SettingsGroup::RedEye,
         SettingsGroup::LensBlur,
         SettingsGroup::Calibration,
@@ -99,6 +101,7 @@ impl SettingsGroup {
             SettingsGroup::Crop => "Crop",
             SettingsGroup::Masks => "Masking",
             SettingsGroup::Spots => "Remove",
+            SettingsGroup::Portrait => "Portrait",
             SettingsGroup::RedEye => "Red Eye",
             SettingsGroup::LensBlur => "Lens Blur",
             SettingsGroup::Calibration => "Calibration",
@@ -125,6 +128,7 @@ impl SettingsGroup {
             SettingsGroup::Crop => &["crop", "orientation"],
             SettingsGroup::Masks => &["masks"],
             SettingsGroup::Spots => &["spots"],
+            SettingsGroup::Portrait => &["portrait"],
             SettingsGroup::RedEye => &["red_eye"],
             SettingsGroup::LensBlur => &["lens_blur"],
             SettingsGroup::Calibration => &["calibration"],

@@ -1,19 +1,34 @@
-# LightCraft-AI 智能暗房
+# LightCraft 人像工具
+
+当前入口是仓库根目录下的 `target\debug\lightcraft.exe`。在 Windows 运行本目录的 `setup.ps1` 构建原版应用并安装人像模型。在原有工具栏选择「人像」即可调整当前照片。预览与常规导出共用人像处理，编辑保存在原图库。
+
+从仓库根目录运行以下命令。构建使用 Windows x64、Python 3.13、Rust MSVC 工具链和 Visual C++ 构建工具。
+
+```powershell
+.\studio\setup.ps1
+.\target\debug\lightcraft.exe
+```
+
+在「人像」中点「检测人物」，可按画面从左到右选择单人。给人物指定分组后，点对应分组即可一起调整。每个分组右侧的「重置」只重置该组参数。皮肤质感、肤色色板和脸型预设都能继续微调。全身美形通过本地 MediaPipe 关键点和人物蒙版定位，手脚或关节被遮挡时，相应区域可能没有变化。
+
+原版面板位于 `crates/ui-egui/src/panels/right/portrait.rs`，显影参数位于 `crates/develop/src/portrait.rs`。本地像素处理及回归测试位于 `studio/plugins/portrait-worker`。在模型环境中运行 `test_retouch.py` 可验证眼部蒙版、人体形变范围和多人定位。
+
+## 早期独立原型（历史代码）
 
 Windows 本地摄影工作台。Rust / egui 管理图库、异步预览和参数，固定版本的 LightCraft CLI 负责 RAW 解码与显影。人像插件通过独立的 Python 进程运行 ONNX 模型。模型安装完成后，修图可离线使用。
 
-## 在 Windows 上运行
+### 运行早期原型
 
 需要 x64 Windows、64 位 Python 3.13（命令为 `python`）、稳定版 Rust MSVC 工具链和 Visual C++ 构建工具。在本目录运行：
 
 ```powershell
-.\setup.ps1
+cargo build --manifest-path Cargo.toml
 .\target\debug\lightcraft-ai.exe
 ```
 
 首次安装会下载并校验 LightCraft 0.22.0 便携版、YuNet、BiSeNet 和 ABPN 权重，创建运行环境，并使用独立的 PyTorch 构建环境将 ABPN 权重转为 ONNX。安装文件在 `%LOCALAPPDATA%\LightCraft-AI`。后续启动直接打开 exe。仓库只分发工作台源码，模型分别适用其发布者的使用条件。
 
-## 选片与人像精修
+### 早期原型的选片与人像精修
 
 1. 导入照片或拖入文件夹（读取当前层）。在“低锐度待复核”中调整阈值。P / X / U 分别标记精选、废片或清除标记，随后自动前进。
 2. 双击照片或按 D 进入精修暗房。肤色面板提供脸颈肤色统一、通透度、冷白／暖粉和杂色控制。打开蒙版，绿色表示脸部皮肤，蓝色表示颈部皮肤；同时识别到两块皮肤时显示处理前后的 OKLab 色差（×100）。
@@ -23,7 +38,7 @@ Windows 本地摄影工作台。Rust / egui 管理图库、异步预览和参数
 
 同一张照片检出的所有脸共用当前参数。没有检测到可用人脸时会给出错误提示。会话内复用中性预览、分割结果和磨皮混合图。图库位于 `%LOCALAPPDATA%\LightCraft-AI\studio\catalog.json`，测试可通过 `LIGHTCRAFT_STUDIO_DATA` 使用独立目录。
 
-## 代码与测试
+### 早期原型的代码与测试
 
 | 位置 | 职责 |
 |---|---|

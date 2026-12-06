@@ -44,7 +44,7 @@ def parse_faces(proxy):
     h, w = image.shape[:2]
     detector = cv2.FaceDetectorYN_create(str(ROOT / "yunet.onnx"), "", (w, h), 0.82)
     _, detections = detector.detect(image)
-    boxes, masks = [], []
+    boxes, masks, points = [], [], []
     if detections is not None:
         parser = session("parsing.onnx")
         for x, y, fw, fh, *_ in detections:
@@ -70,7 +70,8 @@ def parse_faces(proxy):
                 mask[(mask==1)&(cc!=1+int(np.argmax(scores)))]=0
             boxes.append([left/w,top/h,right/w,bottom/h])
             masks.append(mask)
-    return {"boxes":np.array(boxes,np.float32).reshape(-1,4),"labels":np.array(masks,np.uint8)}
+            points.append([round(float((x+fw*.5)/w)*10000), round(float((y+fh*.5)/h)*10000)])
+    return {"boxes":np.array(boxes,np.float32).reshape(-1,4),"labels":np.array(masks,np.uint8), "points":np.clip(np.array(points,dtype=int).reshape(-1,2),0,10000)}
 
 
 def bounds(box, shape):

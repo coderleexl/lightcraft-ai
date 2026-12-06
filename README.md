@@ -1,6 +1,6 @@
 # LightCraft-AI · Windows 人像暗房
 
-本仓库派生自 [storytold/lightcraft](https://github.com/storytold/lightcraft)。新增工作台位于 [studio](studio/README.md)，支持本地选片、RAW 显影、脸颈肤色调整、ABPN 磨皮和局部脸型微调。Windows 安装、模型来源、验证方法与功能边界见 [工作台说明](studio/README.md)。下文保留上游 LightCraft 项目介绍。
+本仓库派生自 [storytold/lightcraft](https://github.com/storytold/lightcraft)。Windows 版在原有照片编辑器中增加了「人像」工具。选中照片后，点击右侧工具栏的人形图标，或从「窗口 → 人像」进入。右侧人像面板按瑕疵、皮肤、面部重塑、表情、牙齿、眼睛、妆容、头发、手、脚和全身美形分组。展开分组可调节并单独重置。「检测人物」会按从左到右的顺序列出人脸。可以单独调整某个人物，也可以手动将人物标记为儿童、成人或长辈并按组调整。调整写入原有图库、撤销历史和导出流程。全身美形使用本机姿态模型，能定位的部位才会产生调整。运行 `studio\setup.ps1` 安装模型并编译，然后启动 `target\debug\lightcraft.exe`。[模型来源](studio/ATTRIBUTION.md)。下文保留上游 LightCraft 项目介绍。
 
 <p align="center">
   <a href="https://getartcraft.com/">

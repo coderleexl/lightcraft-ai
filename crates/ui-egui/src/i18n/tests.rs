@@ -53,6 +53,20 @@ fn languages_switch_persist_and_keep_user_values() {
 }
 
 #[test]
+fn simplified_chinese_portrait_counts_and_errors() {
+    set_language(Locale::ZhHans);
+    assert_eq!(tr_format!("Faces detected: {count}", count = 2), "检测到 2 张人脸");
+    assert_eq!(
+        tr_format!("Face–neck ΔE (OKLab × 100): {before:.1} → {after:.1}", before = 12.34, after = 5.67),
+        "脸颈色差（OKLab × 100）：12.3 → 5.7"
+    );
+    assert_eq!(render_error("Portrait: No faces suitable for retouching were detected."), "人像处理：未检测到可修饰的人脸。");
+    assert_eq!(render_error("Portrait report: model-7.bin"), "人像分析报告：model-7.bin");
+    set_language(Locale::En);
+    assert_eq!(render_error("Portrait report: model-7.bin"), "Portrait report: model-7.bin");
+}
+
+#[test]
 fn sentence_case_keeps_georgian_lowercase() {
     assert_eq!(upper_first("its input is not an image"), "Its input is not an image");
     assert_eq!(upper_first("ფაილი ვერ იკითხება"), "ფაილი ვერ იკითხება");
@@ -1443,17 +1457,12 @@ fn formats_catalog(code: &str) -> BTreeMap<String, String> {
 fn format_messages() -> std::collections::BTreeSet<String> {
     let mut all: std::collections::BTreeSet<String> =
         Locale::ALL.iter().filter(|language| **language != Locale::En).flat_map(|language| formats_catalog(language.code()).into_keys()).collect();
-    let mut dirs = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
-    while let Some(dir) = dirs.pop() {
-        for path in std::fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().path()) {
-            if path.is_dir() {
-                dirs.push(path);
-            } else if path.extension().is_some_and(|ext| ext == "rs") {
-                let source = std::fs::read_to_string(&path).unwrap();
-                let app = test_module_start(&source).map_or(source.as_str(), |at| &source[..at]);
-                all.extend(tr_format_messages(app));
-            }
-        }
+    let mut files = Vec::new();
+    gaps::source_files(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    for path in files {
+        let source = std::fs::read_to_string(path).unwrap();
+        let app = test_module_start(&source).map_or(source.as_str(), |at| &source[..at]);
+        all.extend(tr_format_messages(app));
     }
     all
 }

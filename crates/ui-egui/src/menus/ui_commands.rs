@@ -173,6 +173,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     ("panel.crop", "Crop & Rotate", Some("C"), "Window"),
     ("panel.remove", "Remove", Some("H"), "Window"),
     ("panel.masking", "Masking", Some("M"), "Window"),
+    #[cfg(windows)]
+    ("panel.portrait", "Portrait", None, "Window"),
     ("panel.redeye", "Red Eye", None, "Window"),
     ("panel.presets", "Presets", Some("Shift+P"), "Window"),
     ("panel.info", "Info", Some("I"), "Window"),

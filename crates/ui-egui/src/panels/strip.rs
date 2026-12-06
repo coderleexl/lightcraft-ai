@@ -75,6 +75,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     egui::Panel::right("tool_strip").exact_size(t.strip_w).resizable(false).frame(panel_frame(&t)).show(ui, |ui| {
         crate::widgets::announce_region(ui, egui::accesskit::Role::Toolbar, crate::i18n::tr("Tool strip"));
         let has_photo = app.session.active().is_some();
+        // Leave room for the original tools at short window heights. Window > Portrait is always available.
+        let room_for_portrait = ui.available_height() >= 12.0 * (BUTTON_H + GAP) + 2.0 * (1.0 + GAP);
         ui.vertical_centered(|ui| {
             ui.spacing_mut().item_spacing.y = GAP;
             let sz = vec2(t.strip_w, BUTTON_H);
@@ -86,8 +88,13 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
                 ("crop", Icon::Crop, RightPanel::Crop, "Crop & Rotate (C)"),
                 ("remove", Icon::Eraser, RightPanel::Remove, "Remove (H)"),
                 ("masking", Icon::Mask, RightPanel::Masking, "Masking (M)"),
+                #[cfg(windows)]
+                ("portrait", Icon::Subject, RightPanel::Portrait, "Portrait"),
                 ("redeye", Icon::Eye, RightPanel::RedEye, "Red Eye"),
             ] {
+                if panel == RightPanel::Portrait && !room_for_portrait {
+                    continue;
+                }
                 let on = app.ui.right == panel || (panel == RightPanel::Edit && app.ui.right == RightPanel::Profiles);
                 if icon_button(ui, id, icon, sz, on, has_photo, tip).clicked() {
                     let _ = app.run(&format!("panel.{id}"), json!({}));

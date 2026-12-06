@@ -67,6 +67,7 @@ mod model_download;
 pub mod open_path;
 pub mod originals;
 mod pdf;
+pub mod portrait;
 pub mod prep;
 pub mod preset_import;
 pub mod preset_luminar;

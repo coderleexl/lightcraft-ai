@@ -46,6 +46,10 @@ pub struct UiState {
     pub view: ViewMode,
     pub left_panel: bool,
     pub right: RightPanel,
+    #[serde(skip)]
+    pub portrait_mask: bool,
+    #[serde(skip)]
+    pub portrait_scan: Option<lightcraft_catalog::PhotoId>,
     /// The right panel F8 (`view.rightPanel`) hid, which the next F8 shows again.
     #[serde(skip)]
     pub right_hidden: RightPanel,
@@ -563,6 +567,8 @@ impl Default for UiState {
             left_width: LEFT_WIDTH.default,
             right_width: RIGHT_WIDTH.default,
             right: RightPanel::Edit,
+            portrait_mask: false,
+            portrait_scan: None,
             right_hidden: RightPanel::None,
             hidden_panels: None,
             tool_return: None,
@@ -768,9 +774,16 @@ impl UiState {
 
     /// A right-panel section that folds by its title is folded shut.
     pub fn section_folded(&self, id: &str) -> bool {
+        if id.starts_with("portrait.group.") || id == "portraitBlemishes" {
+            return !self.section_open(id);
+        }
         self.folded_sections.iter().any(|s| s == id)
     }
     pub fn toggle_folded(&mut self, id: &str) {
+        if id.starts_with("portrait.group.") || id == "portraitBlemishes" {
+            self.toggle_section(id);
+            return;
+        }
         if self.section_folded(id) {
             self.folded_sections.retain(|s| s != id);
         } else {

@@ -298,6 +298,63 @@ fn edit_version(s: &mut Session, p: &Value, c: &str, label: &str, f: impl FnOnce
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(
+            "develop.portraitSubject",
+            "Adjust selected people",
+            [],
+            None,
+            "{points: [[x,y]], values?: {portrait.control: number}, group?: subjectGroup} — upright face centres in 1/10000 image units",
+            has_active,
+            |s, p| {
+                let name = "develop.portraitSubject";
+                let points: Vec<[u16; 2]> = serde_json::from_value(p["points"].clone()).map_err(|e| bad(name, e.to_string()))?;
+                if points.is_empty() || points.len() > 128 || points.iter().flatten().any(|&v| v > 10000) {
+                    return Err(bad(name, "invalid face centres"));
+                }
+                let group = str_param(p, "group");
+                if group.is_some_and(|g| !matches!(g, "" | "woman" | "man" | "child" | "olderWoman" | "olderMan")) {
+                    return Err(bad(name, "unknown portrait group"));
+                }
+                let mut values = Vec::new();
+                if let Some(items) = p.get("values").and_then(Value::as_object) {
+                    for (key, value) in items {
+                        let Some(spec) = controls::find(key).filter(|spec| spec.section == Section::Portrait) else {
+                            return Err(bad(name, "unknown portrait control"));
+                        };
+                        let amount = value.as_f64().ok_or_else(|| bad(name, "expected a numeric portrait adjustment"))?;
+                        values.push((spec, spec.clamp(amount)));
+                    }
+                }
+                edit(s, name, "Adjust selected people", |d| {
+                    for &point in &points {
+                        let mut index = d.portrait.people.iter().position(|subject| subject.point == point);
+                        if index.is_none() {
+                            if d.portrait.people.len() >= 128 {
+                                return Err(bad(name, "too many portrait subjects"));
+                            }
+                            index = Some(d.portrait.people.len());
+                            d.portrait.people.push(lightcraft_develop::PortraitSubject { point, group: String::new(), values: Default::default() });
+                        }
+                        let index = index.unwrap();
+                        if let Some(group) = group {
+                            d.portrait.people[index].group = group.to_owned();
+                        }
+                        for &(spec, amount) in &values {
+                            let base = controls::get(d, spec.id).unwrap_or(spec.default);
+                            let key = spec.id.trim_start_matches("portrait.");
+                            let changes = &mut d.portrait.people[index].values;
+                            if amount == base {
+                                changes.remove(key);
+                            } else {
+                                changes.insert(key.to_owned(), amount);
+                            }
+                        }
+                    }
+                    d.portrait.people.retain(|s| !s.group.is_empty() || !s.values.is_empty());
+                    Ok(())
+                })
+            }
+        ),
+        cmd!(
             "develop.set",
             "Set Develop Values",
             [],
@@ -335,6 +392,12 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     for (k, v) in &vals {
                         controls::set(d, k, *v);
+                        if let Some(field) = k.strip_prefix("portrait.") {
+                            for person in &mut d.portrait.people {
+                                person.values.remove(field);
+                            }
+                            d.portrait.people.retain(|p| !p.values.is_empty() || !p.group.is_empty());
+                        }
                         if k == "wb.temp" || k == "wb.tint" {
                             d.wb.mode = WbMode::Custom;
                         }

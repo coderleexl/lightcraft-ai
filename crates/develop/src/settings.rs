@@ -3,6 +3,7 @@
 //! exception is `process`: missing (or unreadable), it is V1, the rendering those older files were
 //! made with.
 
+use crate::Portrait;
 use lightcraft_geom::{CropGeometry, Homography, Orientation, Point};
 use serde::{Deserialize, Serialize};
 
@@ -173,6 +174,8 @@ impl Process {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DevelopSettings {
+    #[serde(skip_serializing_if = "Portrait::is_default")]
+    pub portrait: Portrait,
     /// Schema version of this structure (not the rendering process, see `process`).
     pub version: u32,
     /// The rendering process ([`ProcessVersion`]): the latest for new settings, V1 for settings
@@ -220,6 +223,7 @@ impl Default for DevelopSettings {
         Self {
             version: SCHEMA_VERSION,
             process: ProcessVersion::LATEST,
+            portrait: Portrait::default(),
             profile: Profile::default(),
             treatment: Treatment::Color,
             wb: WhiteBalance::default(),

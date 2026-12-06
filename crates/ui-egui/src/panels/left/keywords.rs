@@ -115,7 +115,7 @@ fn keyword_menu(app: &mut LightcraftApp, ui: &mut egui::Ui, path: &str) {
 /// spill into a tall tooltip).
 fn keyword_tip(path: &str, has_children: bool) -> String {
     let path = lightcraft_catalog::keywords::one_line(path);
-    if has_children { format!("{path} (includes the keywords below it)") } else { path.into_owned() }
+    if has_children { crate::i18n::tr_format!("{path} (includes the keywords below it)", path = path) } else { path.into_owned() }
 }
 
 #[cfg(test)]

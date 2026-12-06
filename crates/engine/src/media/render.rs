@@ -200,6 +200,29 @@ impl RenderJob {
         self
     }
 
+    /// Show skin segmentation only on the edited side of the loupe.
+    pub fn with_portrait_mask(mut self, enabled: bool) -> Self {
+        if enabled {
+            Arc::make_mut(&mut self.settings).portrait.mask = true;
+            self.key ^= 0xc826_6cf3_1b72_ad39;
+            self.cache = None;
+            self.view_cache = None;
+            self.preview_cut = None;
+        }
+        self
+    }
+
+    pub fn with_portrait_scan(mut self, enabled: bool) -> Self {
+        if enabled && !self.settings.portrait.active() {
+            Arc::make_mut(&mut self.settings).portrait.scan = true;
+            self.key ^= 0xebc2_d675_942f_65e1;
+            self.cache = None;
+            self.view_cache = None;
+            self.preview_cut = None;
+        }
+        self
+    }
+
     /// Reuse `stages` across this view's renders.
     pub fn with_stages(mut self, stages: Arc<StageCache>) -> Self {
         self.stages = Some(stages);
@@ -346,7 +369,9 @@ impl RenderJob {
         }
         // a face tile of an unedited raw: cut from the camera's embedded preview when it is big enough
         // (the sensor data is never read for it), else rendered from `source` below
-        if let Some(image) = self.preview_cut.as_ref().and_then(|c| c.cut()) {
+        if !self.settings.portrait.active()
+            && let Some(image) = self.preview_cut.as_ref().and_then(|c| c.cut())
+        {
             if let Some((cache, key)) = &self.cache {
                 cache.put_at(self.cache_generation, *key, Arc::new(image.clone()));
             }
@@ -387,10 +412,21 @@ impl RenderJob {
                     None => None,
                 };
                 let src = corrected.as_ref().unwrap_or(src);
+                let portrait;
+                let src = if self.settings.portrait.active() {
+                    portrait = match crate::portrait::apply(src, &self.origin, self.settings.portrait.clone()) {
+                        Ok(image) => image,
+                        Err(e) => return self.failed(e),
+                    };
+                    &portrait
+                } else {
+                    src
+                };
+                let stages = self.stages.as_deref().filter(|_| !self.settings.portrait.active());
                 let info = source.info_or(self.info);
                 if let Some(input) = self.curve_input {
                     // (an over-budget brush mask fails here, as below, rather than sampling a mask missing its later strokes)
-                    let rendered = lightcraft_pipeline::curve_input::render(src, &info, &self.settings, &self.request, self.stages.as_deref(), input);
+                    let rendered = lightcraft_pipeline::curve_input::render(src, &info, &self.settings, &self.request, stages, input);
                     return RenderResult {
                         request_id: self.request_id,
                         source_key: self.source_key,
@@ -434,8 +470,7 @@ impl RenderJob {
                 }
                 let pixels_needed =
                     self.cache.is_some() || self.display.is_some() || (self.view_cache.is_some() && self.request.quality == Quality::Full);
-                let frame = (self.on_screen && !pixels_needed && gpu)
-                    .then(|| develop_on_screen(src, &info, &self.settings, &request, self.stages.as_deref()));
+                let frame = (self.on_screen && !pixels_needed && gpu).then(|| develop_on_screen(src, &info, &self.settings, &request, stages));
                 let (mut rendered, gpu_fallback) = match frame {
                     Some(OnScreen::Frame(frame, histogram)) => {
                         return RenderResult {
@@ -458,7 +493,7 @@ impl RenderJob {
                         };
                     }
                     Some(OnScreen::Pixels(r)) => (r, None),
-                    None => develop_reporting(src, &info, &self.settings, &request, self.stages.as_deref(), gpu),
+                    None => develop_reporting(src, &info, &self.settings, &request, stages, gpu),
                 };
                 // for a display profile: the image goes to the display's values, the histogram
                 // and the cached view preview stay sRGB

@@ -27,6 +27,7 @@ pub enum Section {
     Profile,
     Calibration,
     PointColor,
+    Portrait,
     RedEye,
     LensBlur,
 }
@@ -49,6 +50,7 @@ impl Section {
             Section::Profile => "Profile",
             Section::Calibration => "Calibration",
             Section::PointColor => "Point Color",
+            Section::Portrait => "Portrait",
             Section::RedEye => "Red Eye",
             Section::LensBlur => "Lens Blur",
         }
@@ -174,6 +176,94 @@ macro_rules! controls {
 use Track::*;
 
 controls! {
+    "portrait.unify" => portrait.unify, "Match face and neck", Portrait, 0, 1, 0, 1, 0, Plain;
+    "portrait.light" => portrait.light, "Skin luminance", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.tint" => portrait.tint, "Skin tint", Portrait, -50, 50, 0, 1, 0, Centered;
+    "portrait.clean_color" => portrait.clean_color, "Reduce blotchiness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.smooth" => portrait.smooth, "Skin smoothing", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.pores" => portrait.pores, "Preserve pores", Portrait, 0, 100, 95, 1, 0, Plain;
+    "portrait.blemish" => portrait.blemish, "Reduce blemishes", Portrait, 0, 1, 0, 1, 0, Plain;
+    "portrait.folds" => portrait.folds, "Soften folds", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.neck_lines" => portrait.neck_lines, "Soften neck lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.contour" => portrait.contour, "Smooth contour", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.temples" => portrait.temples, "Temple volume", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.cheeks" => portrait.cheeks, "Cheek contour", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.jaw" => portrait.jaw, "Jaw contour", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.spot_strength" => portrait.spot_strength, "Spot reduction", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.moles" => portrait.moles, "Reduce dark spots", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.shine" => portrait.shine, "Reduce facial shine", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.dark_circle" => portrait.dark_circle, "Under-eye shadows", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.eye_bags" => portrait.eye_bags, "Under-eye bags", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.nose_pores" => portrait.nose_pores, "Nose pore refinement", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.lip_lines" => portrait.lip_lines, "Lip line refinement", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.forehead_lines" => portrait.forehead_lines, "Forehead lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.glabella" => portrait.glabella, "Frown lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.crow_feet" => portrait.crow_feet, "Crow’s feet", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.nose_lines" => portrait.nose_lines, "Nose bridge lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.fold_l" => portrait.fold_l, "Left smile line", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.fold_r" => portrait.fold_r, "Right smile line", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.beard_guard" => portrait.beard_guard, "Protect facial hair", Portrait, 0, 1, 0, 1, 0, Plain;
+    "portrait.makeup_guard" => portrait.makeup_guard, "Preserve makeup", Portrait, 0, 1, 0, 1, 0, Plain;
+    "portrait.skin_even" => portrait.skin_even, "Even skin lighting", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.skin_depth" => portrait.skin_depth, "Skin dimension", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.skin_gloss" => portrait.skin_gloss, "Skin gloss", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.skin_texture" => portrait.skin_texture, "Skin microtexture", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.skin_white" => portrait.skin_white, "Skin brightening", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.skin_rosy" => portrait.skin_rosy, "Skin rosiness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.skin_warm" => portrait.skin_warm, "Skin warmth", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.face_width" => portrait.face_width, "Face width", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.chin_len" => portrait.chin_len, "Chin length", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.brow_height" => portrait.brow_height, "Brow height", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.eye_size" => portrait.eye_size, "Eye size", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.eye_spacing" => portrait.eye_spacing, "Eye spacing", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.nose_width" => portrait.nose_width, "Nose width", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.nose_len" => portrait.nose_len, "Nose length", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.mouth_width" => portrait.mouth_width, "Mouth width", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.lip_full" => portrait.lip_full, "Lip fullness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.smile" => portrait.smile, "Smile adjustment", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.teeth_white" => portrait.teeth_white, "Whiten teeth", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.teeth_light" => portrait.teeth_light, "Brighten teeth", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.eye_clarity" => portrait.eye_clarity, "Iris definition", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.eye_white" => portrait.eye_white, "Whiten sclera", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.eye_light" => portrait.eye_light, "Brighten eyes", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.catchlight" => portrait.catchlight, "Enhance eye reflections", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.lip_color" => portrait.lip_color, "Lip saturation", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.blush" => portrait.blush, "Cheek blush", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.brow_depth" => portrait.brow_depth, "Brow definition", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.hair_shine" => portrait.hair_shine, "Hair gloss", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.hair_detail" => portrait.hair_detail, "Hair definition", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.hand_skin" => portrait.hand_skin, "Smooth hand skin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.hand_light" => portrait.hand_light, "Brighten hand skin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.foot_skin" => portrait.foot_skin, "Smooth foot skin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.foot_light" => portrait.foot_light, "Brighten foot skin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.body_slim" => portrait.body_slim, "Body slimness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.shoulder_width" => portrait.shoulder_width, "Shoulder width", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.waist" => portrait.waist, "Waist slimness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.hip_width" => portrait.hip_width, "Hip width", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.arm_slim" => portrait.arm_slim, "Arm slimness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.thigh_slim" => portrait.thigh_slim, "Thigh slimness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.calf_slim" => portrait.calf_slim, "Calf slimness", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.leg_length" => portrait.leg_length, "Leg length", Portrait, -100, 100, 0, 1, 0, Centered;
+    "portrait.body_skin" => portrait.body_skin, "Body skin smoothing", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.body_spots" => portrait.body_spots, "Body blemish reduction", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.body_light" => portrait.body_light, "Brighten body skin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.double_chin" => portrait.double_chin, "Soften double chin", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.jaw_define" => portrait.jaw_define, "Jawline definition", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.beard_cast" => portrait.beard_cast, "Reduce beard shadow", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.cheek_lines" => portrait.cheek_lines, "Cheek lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.marionette" => portrait.marionette, "Marionette lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.mouth_lines" => portrait.mouth_lines, "Perioral lines", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.fill_light" => portrait.fill_light, "Face fill light", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.shadow_soft" => portrait.shadow_soft, "Soften facial shadows", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_all" => portrait.volume_all, "Face fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_forehead" => portrait.volume_forehead, "Forehead fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_mid" => portrait.volume_mid, "Midface fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_cheek" => portrait.volume_cheek, "Cheek fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_nose" => portrait.volume_nose, "Nasal base fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_orbit" => portrait.volume_orbit, "Eye socket fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_brow" => portrait.volume_brow, "Brow arch fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_chin" => portrait.volume_chin, "Chin fullness", Portrait, 0, 100, 0, 1, 0, Plain;
+    "portrait.volume_mouth" => portrait.volume_mouth, "Mouth corner fullness", Portrait, 0, 100, 0, 1, 0, Plain;
     "profile.amount" => profile.amount, "Amount", Profile, 0, 200, 100, 1, 0, Plain;
     "wb.temp" => wb.temp, "Temp", Color, 2000, 50000, 6500, 50, 0, Temp;
     "wb.tint" => wb.tint, "Tint", Color, -150, 150, 0, 1, 0, Tint;
