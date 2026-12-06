@@ -1,0 +1,7 @@
+[package]
+name = "studio-windows"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+studio-plugin-api = { path = "../../crates/plugin-api" }

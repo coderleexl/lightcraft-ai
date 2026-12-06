@@ -1,0 +1,8 @@
+[workspace]
+members = ["apps/desktop", "crates/plugin-api", "plugins/lightcraft-cli", "domains/catalog_culling", "domains/portrait_studio", "platforms/windows"]
+resolver = "2"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"

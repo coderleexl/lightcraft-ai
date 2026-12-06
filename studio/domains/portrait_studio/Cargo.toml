@@ -1,0 +1,14 @@
+[package]
+name = "portrait-studio"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+studio-plugin-api = { path = "../../crates/plugin-api" }
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+catalog-culling = { path = "../catalog_culling" }
+lightcraft-cli-plugin = { path = "../../plugins/lightcraft-cli" }
+image = { version = "0.25", default-features = false, features = ["png"] }

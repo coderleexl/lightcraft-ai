@@ -1,0 +1,13 @@
+[package]
+name = "lightcraft-ai"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+portrait-studio = { path = "../../domains/portrait_studio" }
+catalog-culling = { path = "../../domains/catalog_culling" }
+lightcraft-cli-plugin = { path = "../../plugins/lightcraft-cli" }
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.15"
+studio-windows = { path = "../../platforms/windows" }

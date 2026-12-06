@@ -1,0 +1,10 @@
+[package]
+name = "catalog-culling"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+studio-plugin-api = { path = "../../crates/plugin-api" }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

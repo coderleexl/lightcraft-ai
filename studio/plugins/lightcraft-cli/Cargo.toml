@@ -1,0 +1,13 @@
+[package]
+name = "lightcraft-cli-plugin"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+studio-plugin-api = { path = "../../crates/plugin-api" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }

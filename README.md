@@ -1,3 +1,7 @@
+# LightCraft-AI · Windows 人像暗房
+
+本仓库派生自 [storytold/lightcraft](https://github.com/storytold/lightcraft)。新增工作台位于 [studio](studio/README.md)，支持本地选片、RAW 显影、脸颈肤色调整、ABPN 磨皮和局部脸型微调。Windows 安装、模型来源、验证方法与功能边界见 [工作台说明](studio/README.md)。下文保留上游 LightCraft 项目介绍。
+
 <p align="center">
   <a href="https://getartcraft.com/">
     <picture>
