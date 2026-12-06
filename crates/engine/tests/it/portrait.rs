@@ -51,6 +51,13 @@ fn subject_adjustments_are_independent_and_undoable() {
     assert!(read(&s).people.iter().all(|p| p.values.is_empty() && p.group == "child"));
     s.execute("edit.undo", &json!({})).unwrap();
     assert_eq!(read(&s), subjects);
+    s.execute("develop.resetSection", &json!({"section":"portrait"})).unwrap();
+    assert!(!read(&s).active());
+    let reset = read(&s);
+    assert_eq!(reset.people.len(), points.len());
+    assert!(reset.people.iter().all(|p| p.group == "child" && p.values.is_empty()));
+    s.execute("edit.undo", &json!({})).unwrap();
+    assert_eq!(read(&s), subjects);
     s.execute("develop.portraitSubject", &json!({"points":points,"values":{"portrait.eye_light":0}})).unwrap();
     assert!(!read(&s).active());
 }

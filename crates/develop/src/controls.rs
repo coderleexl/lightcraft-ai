@@ -165,6 +165,15 @@ macro_rules! controls {
         pub fn set(s: &mut DevelopSettings, id: &str, v: f64) -> bool {
             let Some(spec) = find(id) else { return false };
             let v = spec.clamp(v);
+            // A whole-photo write, including resetControl and resetSection, applies to every person.
+            if let Some(key) = id.strip_prefix("portrait.") {
+                for person in &mut s.portrait.people {
+                    person.values.remove(key);
+                }
+                s.portrait.people.retain(|person| {
+                    !person.group.is_empty() || !person.values.is_empty()
+                });
+            }
             match id {
                 $( $id => { s.$($field).+ = v as _; true } )*
                 _ => indexed_set(s, id, v),

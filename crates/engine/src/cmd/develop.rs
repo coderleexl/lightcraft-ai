@@ -392,12 +392,6 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     for (k, v) in &vals {
                         controls::set(d, k, *v);
-                        if let Some(field) = k.strip_prefix("portrait.") {
-                            for person in &mut d.portrait.people {
-                                person.values.remove(field);
-                            }
-                            d.portrait.people.retain(|p| !p.values.is_empty() || !p.group.is_empty());
-                        }
                         if k == "wb.temp" || k == "wb.tint" {
                             d.wb.mode = WbMode::Custom;
                         }
@@ -531,7 +525,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Reset Section",
             [],
             None,
-            "{section: profile|light|curve|color|mixer|grading|effects|vignette|grain|detail|optics|geometry}",
+            "{section: profile|light|curve|color|mixer|grading|effects|vignette|grain|detail|optics|geometry|portrait}",
             has_active,
             |s, p| {
                 let sec = section_param(p, "develop.resetSection")?;
